@@ -1,0 +1,46 @@
+:root {
+  --app-blue: #173b78;
+  --app-bg: #f5f7fb;
+}
+body {
+  background: var(--app-bg);
+}
+.app-navbar {
+  background: linear-gradient(90deg, #173b78, #24509a);
+}
+.app-container {
+  padding: 2rem 1.25rem;
+  min-height: calc(100vh - 130px);
+}
+.metric-card {
+  border: 1px solid #dfe5f2;
+  background: white;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 0.25rem 1rem rgba(18, 38, 63, 0.04);
+  min-height: 110px;
+}
+.metric-card span {
+  display: block;
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+.metric-card strong {
+  display: block;
+  font-size: 1.8rem;
+  margin-top: 0.5rem;
+}
+.chart-card {
+  min-height: 370px;
+  box-shadow: 0 0.25rem 1rem rgba(18, 38, 63, 0.04);
+}
+.chart-card canvas {
+  max-height: 300px;
+}
+.table a {
+  text-decoration: none;
+}
+.card {
+  border: 1px solid #dfe5f2;
+  border-radius: 1rem;
+}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}New Event - {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">Create Event</h1>
+        <form method="post" action="/events/new" class="row g-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="col-md-8"><label class="form-label">Event name</label><input class="form-control" name="name" required></div>
+          <div class="col-md-4"><label class="form-label">Date</label><input class="form-control" type="date" name="event_date" required></div>
+          <div class="col-md-6"><label class="form-label">Department</label><select class="form-select" name="department_id" required>{% for dept in departments %}<option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Category</label><select class="form-select" name="category_id" required>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><label class="form-label">Venue</label><input class="form-control" name="venue" required></div>
+          <div class="col-md-6"><label class="form-label">Organizer name</label><input class="form-control" name="organizer_name" required></div>
+          <div class="col-md-6"><label class="form-label">Expected audience</label><input class="form-control" type="number" min="0" name="expected_audience"></div>
+          <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" value="true" name="is_competition" id="isCompetition"><label class="form-check-label" for="isCompetition">This is a competition</label></div></div>
+          <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="4"></textarea></div>
+          <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Save Event</button><a class="btn btn-outline-secondary" href="/events">Cancel</a></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

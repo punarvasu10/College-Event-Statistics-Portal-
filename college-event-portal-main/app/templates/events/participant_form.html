@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Add Participant - {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-8">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h1 class="h4 mb-1">Add Participant</h1>
+      <p class="text-muted">Event: <a href="/events/{{ event.id }}">{{ event.name }}</a></p>
+      <form method="post" action="/events/{{ event.id }}/participants/new" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="col-md-4"><label class="form-label">Type</label><select class="form-select" name="participant_type"><option value="internal">Internal</option><option value="external">External</option></select></div>
+        <div class="col-md-8"><label class="form-label">Name</label><input class="form-control" name="name" required></div>
+        <div class="col-md-4"><label class="form-label">Roll number</label><input class="form-control" name="roll_number"></div>
+        <div class="col-md-4"><label class="form-label">Department</label><select class="form-select" name="department_id"><option value="">External / not applicable</option>{% for dept in departments %}<option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Year of study</label><input class="form-control" type="number" min="1" max="5" name="year_of_study"></div>
+        <div class="col-md-6"><label class="form-label">External institution</label><input class="form-control" name="external_institution"></div>
+        <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email"></div>
+        <div class="col-md-6"><label class="form-label">Contact number</label><input class="form-control" name="phone" placeholder="Optional"></div>
+        <div class="col-md-6"><label class="form-label">Team name</label><input class="form-control" name="team_name" placeholder="Optional for team events"></div>
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Save Participant</button><a class="btn btn-outline-secondary" href="/events/{{ event.id }}">Cancel</a></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Events - {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Events</h1>
+  {% if current_user %}<a class="btn btn-primary" href="/events/new">New Event</a>{% endif %}
+</div>
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <form class="row gy-3 gx-3" method="get" action="/events">
+      <div class="col-md-3"><label class="form-label">Department</label><select class="form-select" name="department_id"><option value="">All</option>{% for dept in departments %}<option value="{{ dept.id }}" {% if filters.department_id|string == dept.id|string %}selected{% endif %}>{{ dept.code }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label">Category</label><select class="form-select" name="category_id"><option value="">All</option>{% for category in categories %}<option value="{{ category.id }}" {% if filters.category_id|string == category.id|string %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><label class="form-label">Start</label><input class="form-control" type="date" name="start_date" value="{{ filters.start_date }}"></div>
+      <div class="col-md-2"><label class="form-label">End</label><input class="form-control" type="date" name="end_date" value="{{ filters.end_date }}"></div>
+      <div class="col-md-2 d-flex align-items-end gap-2"><button class="btn btn-outline-primary w-100">Filter</button><a class="btn btn-outline-secondary" href="/events">Reset</a></div>
+    </form>
+  </div>
+</div>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Date</th><th>Event</th><th>Department</th><th>Category</th><th>Venue</th><th>Source</th><th>Competition</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+        <tr>
+          <td>{{ event.event_date }}</td>
+          <td><a href="/events/{{ event.id }}"><strong>{{ event.name }}</strong></a><br><span class="small text-muted">{{ event.organizer_name }}</span></td>
+          <td>{{ event.department.code }}</td>
+          <td>{{ event.category.name }}</td>
+          <td>{{ event.venue }}</td>
+          <td>{{ event.source_system or "manual" }}</td>
+          <td>{% if event.is_competition %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-secondary">No</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No events found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: college-event-portal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -k uvicorn.workers.UvicornWorker app.main:app
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTO_CREATE_TABLES
+        value: "true"
+      - key: SEED_SAMPLE_DATA
+        value: "false"
+      - key: UNIVERSITY_EXCEL_PATH
+        value: data/OJAS_2K26_student_list_synthetic-data.xlsx
+      - key: IMPORT_UNIVERSITY_EXCEL_ON_STARTUP
+        value: "true"
+      - key: OJAS_DEFAULT_EVENT_DATE
+        value: "2026-03-01"
+      - key: OJAS_DEFAULT_VENUE
+        value: OJAS 2K26 Venue - To be updated
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        value: admin@example.com
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="h3 mb-1">College Event Statistics Dashboard</h1>
+    <p class="text-muted mb-0">Dashboard includes university-provided OJAS 2K26 Excel data and new data entered through the portal.</p>
+  </div>
+  {% if current_user %}
+  <a class="btn btn-primary" href="/events/new">Add Event</a>
+  {% endif %}
+</div>
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <form class="row gy-3 gx-3" method="get" action="/dashboard">
+      <div class="col-md-3">
+        <label class="form-label">Hosting Department / School</label>
+        <select class="form-select" name="department_id">
+          <option value="">All departments</option>
+          {% for dept in departments %}
+          <option value="{{ dept.id }}" {% if filters.department_id|string == dept.id|string %}selected{% endif %}>{{ dept.code }} - {{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category_id">
+          <option value="">All categories</option>
+          {% for category in categories %}
+          <option value="{{ category.id }}" {% if filters.category_id|string == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Start date</label>
+        <input class="form-control" type="date" name="start_date" value="{{ filters.start_date }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">End date</label>
+        <input class="form-control" type="date" name="end_date" value="{{ filters.end_date }}">
+      </div>
+      <div class="col-md-2 d-flex align-items-end gap-2">
+        <button class="btn btn-outline-primary w-100" type="submit">Apply</button>
+        <a class="btn btn-outline-secondary" href="/dashboard">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-sm-6"><div class="metric-card"><span>Total Events</span><strong>{{ data.cards.total_events }}</strong></div></div>
+  <div class="col-md-2 col-sm-6"><div class="metric-card"><span>Participations</span><strong>{{ data.cards.participation_count }}</strong></div></div>
+  <div class="col-md-2 col-sm-6"><div class="metric-card"><span>Unique Participants</span><strong>{{ data.cards.unique_participants }}</strong></div></div>
+  <div class="col-md-2 col-sm-6"><div class="metric-card"><span>Awards</span><strong>{{ data.cards.awards_count }}</strong></div></div>
+  <div class="col-md-2 col-sm-6"><div class="metric-card"><span>Departments</span><strong>{{ data.cards.department_count }}</strong></div></div>
+  <div class="col-md-2 col-sm-6"><div class="metric-card"><span>Excel Rows</span><strong>{{ data.cards.imported_excel_rows }}</strong></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-6"><div class="card chart-card"><div class="card-body"><h2 class="h6">Hosting school-wise event count</h2><canvas id="deptEventsChart"></canvas></div></div></div>
+  <div class="col-xl-6"><div class="card chart-card"><div class="card-body"><h2 class="h6">Participation by event category</h2><canvas id="categoryParticipationChart"></canvas></div></div></div>
+  <div class="col-xl-6"><div class="card chart-card"><div class="card-body"><h2 class="h6">Participation by student school</h2><canvas id="studentSchoolParticipationChart"></canvas></div></div></div>
+  <div class="col-xl-6"><div class="card chart-card"><div class="card-body"><h2 class="h6">Data source mix</h2><canvas id="dataSourceChart"></canvas></div></div></div>
+  <div class="col-xl-6"><div class="card chart-card"><div class="card-body"><h2 class="h6">Monthly event frequency</h2><canvas id="monthlyEventsChart"></canvas></div></div></div>
+  <div class="col-xl-6"><div class="card chart-card"><div class="card-body"><h2 class="h6">Internal vs external participation</h2><canvas id="internalExternalChart"></canvas></div></div></div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-xl-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Department Engagement Score</h2>
+        <p class="small text-muted">Composite metric = 40% normalized event count + 40% normalized unique participants + 20% normalized awards.</p>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Rank</th><th>Department</th><th>Events</th><th>Unique participants</th><th>Awards</th><th>Score</th></tr></thead>
+            <tbody>
+              {% for row in data.engagement %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ row.department }}</strong><br><span class="text-muted small">{{ row.department_name }}</span></td>
+                <td>{{ row.event_count }}</td>
+                <td>{{ row.unique_participants }}</td>
+                <td>{{ row.awards_count }}</td>
+                <td><span class="badge text-bg-primary">{{ row.engagement_score }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Recent imports</h2>
+        {% if data.recent_imports %}
+        <ul class="list-unstyled mb-0">
+          {% for import_run in data.recent_imports %}
+          <li class="mb-2"><strong>{{ import_run.source_file_name }}</strong><br><span class="small text-muted">{{ import_run.status }} - {{ import_run.rows_imported }} imported / {{ import_run.rows_seen }} rows seen</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0">No university Excel import recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Top performers</h2>
+        {% if data.top_performers %}
+        <ol class="mb-0">
+          {% for row in data.top_performers %}
+          <li><strong>{{ row.name }}</strong> - {{ row.awards }} award(s), {{ row.department }} / {{ row.roll_number }}</li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="text-muted mb-0">No competition results recorded yet. The university Excel contains registrations, not winner results.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Upcoming events</h2>
+        {% if data.upcoming_events %}
+        <ul class="list-unstyled mb-0">
+          {% for event in data.upcoming_events %}
+          <li class="mb-2"><a href="/events/{{ event.id }}">{{ event.name }}</a><br><span class="small text-muted">{{ event.event_date }} - {{ event.department.code }} - {{ event.source_system or "manual" }}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0">No upcoming events for the selected filters.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
